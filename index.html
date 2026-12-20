@@ -1,0 +1,123 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ماء القرية</title><meta name="theme-color" content="#0B5C78"><link rel="manifest" href="manifest.json"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#EAF1F4;--ink:#12303B;--w:#0B5C78;--w2:#5FB3CE;--card:#fff;--mut:#5C7480;--ok:#2F7D55;--bad:#B4361F;--line:#D3E0E6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,sans-serif;line-height:1.6}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--w);color:#fff;font-size:20px;position:sticky;top:0;z-index:5}
+header button{background:#ffffff26;color:#fff;border:0;border-radius:8px;padding:6px 14px;font:inherit;font-size:14px}
+nav{display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);padding:0 8px}nav a{padding:10px 12px;white-space:nowrap;color:var(--mut);border-bottom:3px solid transparent}nav a.on{color:var(--w);border-color:var(--w);font-weight:700}
+main{padding:14px;max-width:640px;margin:auto}
+.seg{display:flex;background:#fff;border-radius:10px;padding:3px;margin-bottom:8px}.seg a{flex:1;text-align:center;padding:8px;border-radius:8px}.seg a.on{background:var(--w);color:#fff;font-weight:700}
+.d{color:var(--mut);margin:6px 2px}
+.row{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;border-inline-start:5px solid var(--line)}
+.row.now{border-color:var(--w2);background:#E3F5FB}.row .n{font-weight:900;color:var(--w);min-width:26px;text-align:center}.row div{flex:1}.row small{display:block;color:var(--mut)}.row em{display:block;color:var(--bad);font-style:normal;font-size:14px}.row .t{font-size:13px;text-align:center;color:var(--mut)}
+.well{background:var(--card);border-radius:14px;padding:12px;margin-bottom:12px}.bar{height:22px;background:var(--line);border-radius:11px;overflow:hidden;margin-bottom:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--w),var(--w2));border-radius:11px}.well small{display:block;color:var(--mut)}
+.card{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px}
+input,select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-bottom:8px;background:#fff;color:var(--ink)}
+label{font-size:13px;color:var(--mut)}label.c{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)}label.c input{width:auto;margin:0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.acts{display:flex;gap:6px;flex-wrap:wrap}
+button{background:var(--w);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;font-size:14px}button.g{background:var(--line);color:var(--ink)}button.r{background:var(--bad)}button.k{background:var(--ok)}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.tot div{background:var(--card);border-radius:12px;padding:10px;text-align:center}.tot b{display:block;font-size:22px}
+.lg{border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}.lg small{display:block;color:var(--mut)}
+#toast{position:fixed;bottom:20px;inset-inline:20px;background:var(--ink);color:#fff;padding:10px;border-radius:10px;text-align:center;display:none}
+@media print{.np,button,header,nav{display:none!important}body{background:#fff}.card,.lg{break-inside:avoid}}
+</style></head><body><div id="app"></div><div id="toast"></div>
+<script>
+const U='https://rtgfqryirvukkztcsahe.supabase.co',K='sb_publishable_-o9YSvFm3T2DCMqqHFd8QQ_NsBqBlwY';
+const sb=supabase.createClient(U,K);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={start_date:'2026-01-01',start_time:'06:00'},P=[],X=[],PR={},PAY=[],LG=[],adm=false,tab='board',day=0;
+const ds=z=>z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0');
+const addD=n=>{const d=new Date();d.setDate(d.getDate()+n);return ds(d)};
+const tm=m=>{m=Math.round(m);let h=Math.floor(m/60)%24,mi=m%60,ap=h>=12?'م':'ص';h=h%12||12;return h+':'+String(mi).padStart(2,'0')+' '+ap};
+const stamp=t=>new Date(t).toLocaleString('ar',{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2500)};
+const log=t=>sb.from('logs').insert({text:t});
+function sched(date){
+ let L=P.filter(p=>p.active).sort((a,b)=>a.pos-b.pos).map(p=>({...p}));const n=L.length;if(!n)return[];
+ const d=Math.round((new Date(date)-new Date(S.start_date))/864e5),k=((d%n)+n)%n;
+ L=L.slice(k).concat(L.slice(0,k));
+ X.filter(x=>x.day==date).forEach(x=>{const i=L.findIndex(p=>p.id==x.person_id);if(i<0)return;const[p]=L.splice(i,1);p.ex=x.reason||'استثناء';L.unshift(p)});
+ let[h,m]=S.start_time.split(':').map(Number),t=h*60+m;
+ return L.map(p=>{const dur=p.members*p.mins,r={...p,from:t,to:t+dur,dur};t+=dur;return r});
+}
+async function load(){
+ const[s,p,x]=await Promise.all([sb.from('settings').select().eq('id',1).single(),sb.from('people').select().order('pos'),sb.from('exceptions').select().gte('day',addD(-30))]);
+ if(s.data)S=s.data;P=p.data||[];X=x.data||[];
+ if(adm){const[a,b,c]=await Promise.all([sb.from('people_private').select(),sb.from('payments').select().order('created_at',{ascending:false}),sb.from('logs').select().order('at',{ascending:false}).limit(300)]);PR={};(a.data||[]).forEach(r=>PR[r.id]=r);PAY=b.data||[];LG=c.data||[]}
+ render();
+}
+function render(){
+ $('#app').innerHTML=`<header class="np"><b>💧 ماء القرية</b>${adm?'<button onclick="out()">خروج</button>':'<button onclick="tab=\'login\';render()">الأدمن</button>'}</header>`+(adm?`<nav class="np">${[['board','الدور'],['people','الناس'],['ex','استثناء'],['money','الحساب'],['log','السجل'],['set','إعدادات']].map(([k,l])=>`<a class="${tab==k?'on':''}" onclick="tab='${k}';render()">${l}</a>`).join('')}</nav>`:'')+`<main>${({board:vBoard,people:vPeople,ex:vEx,money:vMoney,log:vLog,set:vSet,login:vLogin}[tab]||vBoard)()}</main>`;
+}
+const well=()=>S.well_show?`<div class="well"><div class="bar"><i style="width:${S.well_pct}%"></i></div><b>${esc(S.well_label)}</b>${S.liters_show?`<small>${S.liters} لتر${S.price_show?` = ${S.liter_price} ريال`:''}</small>`:''}</div>`:'';
+function vBoard(){
+ const date=addD(day),L=sched(date),now=new Date(),nm=now.getHours()*60+now.getMinutes();
+ return well()+`<div class="seg np"><a class="${day==0?'on':''}" onclick="day=0;render()">اليوم</a><a class="${day==1?'on':''}" onclick="day=1;render()">غداً</a></div><p class="d">${new Date(date+'T12:00').toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long'})}</p>`+(L.length?L.map((p,i)=>`<div class="row ${day==0&&nm>=p.from&&nm<p.to?'now':''}"><span class="n">${i+1}</span><div><b>${esc(p.name)}</b><small>${p.members} أفراد، ${p.dur} دقيقة</small>${p.ex?`<em>استثناء: ${esc(p.ex)}</em>`:''}</div><span class="t">${tm(p.from)}<br>${tm(p.to)}</span></div>`).join(''):'<p class="d">لا أحد في الدور بعد.</p>');
+}
+function card(p){const id=p?.id||'new',q=PR[id]||{};return `<div class="card" data-id="${id}"><input class="n" placeholder="الاسم" value="${esc(p?.name)}"><input class="ph" inputmode="tel" placeholder="رقم الجوال" value="${esc(q.phone)}"><div class="g3"><label>الأفراد<input class="m" type="number" min="1" value="${p?.members??1}"></label><label>دقائق للفرد<input class="t" type="number" min="1" value="${p?.mins??5}"></label><label>السعر<input class="pr" type="number" min="0" value="${q.price??0}"></label></div><div class="acts"><button onclick="savePerson('${id}')">${p?'حفظ':'إضافة'}</button>${p?`<button class="g" onclick="mv('${id}',-1)">↑</button><button class="g" onclick="mv('${id}',1)">↓</button><button class="g" onclick="tg('${id}')">${p.active?'إيقاف':'تفعيل'}</button><button class="r" onclick="del('${id}')">حذف</button>`:''}</div></div>`}
+const vPeople=()=>card()+[...P].sort((a,b)=>a.pos-b.pos).map(card).join('');
+async function savePerson(id){
+ const c=document.querySelector(`[data-id="${id}"]`),v=k=>c.querySelector('.'+k).value;
+ const nw={name:v('n').trim(),members:+v('m')||1,mins:+v('t')||1},pv={phone:v('ph').trim(),price:+v('pr')||0};
+ if(!nw.name)return toast('اكتب الاسم');
+ if(id=='new'){
+  const{data,error}=await sb.from('people').insert({...nw,pos:Math.max(0,...P.map(p=>p.pos))+1}).select().single();
+  if(error)return toast('تعذر الحفظ');
+  await sb.from('people_private').insert({id:data.id,...pv});await log(`إضافة ${nw.name}: ${nw.members} أفراد، ${nw.mins} دقيقة للفرد، السعر ${pv.price}`);
+ }else{
+  const o=P.find(p=>p.id==id),q=PR[id]||{},ch=[];
+  [['الاسم','name',o.name,nw.name],['الأفراد','m',o.members,nw.members],['دقائق الفرد','t',o.mins,nw.mins],['الجوال','ph',q.phone||'',pv.phone],['السعر','pr',q.price||0,pv.price]].forEach(([l,,a,b])=>{if(a!=b)ch.push(`${l}: ${a} ← ${b}`)});
+  await sb.from('people').update(nw).eq('id',id);await sb.from('people_private').upsert({id,...pv});
+  if(ch.length)await log(`تعديل ${o.name}: ${ch.join('، ')}`);
+ }
+ toast('تم الحفظ');load();
+}
+async function mv(id,d){
+ const L=[...P].sort((a,b)=>a.pos-b.pos),i=L.findIndex(p=>p.id==id),j=i+d;if(j<0||j>=L.length)return;
+ await sb.from('people').update({pos:L[j].pos}).eq('id',L[i].id);await sb.from('people').update({pos:L[i].pos}).eq('id',L[j].id);
+ await log(`تغيير الترتيب: ${L[i].name} بدل ${L[j].name}`);load();
+}
+async function tg(id){const p=P.find(x=>x.id==id);await sb.from('people').update({active:!p.active}).eq('id',id);await log(`${p.active?'إيقاف':'تفعيل'} ${p.name}`);load()}
+async function del(id){const p=P.find(x=>x.id==id);if(!confirm('حذف '+p.name+'؟'))return;await sb.from('people').delete().eq('id',id);await log('حذف '+p.name);load()}
+function vEx(){
+ const up=X.filter(x=>x.day>=addD(0)).sort((a,b)=>a.day>b.day?1:-1);
+ return `<div class="card"><label>الشخص<select id="xp">${P.filter(p=>p.active).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label><label>اليوم<input id="xd" type="date" value="${addD(1)}"></label><label>السبب<input id="xr" placeholder="مثال: حالة طارئة"></label><button onclick="addEx()">إضافة استثناء</button></div>`+up.map(x=>`<div class="row"><div><b>${esc(P.find(p=>p.id==x.person_id)?.name)}</b><small>${x.day}، ${esc(x.reason)}</small></div><button class="r" onclick="delEx('${x.id}')">إلغاء</button></div>`).join('');
+}
+async function addEx(){
+ const person_id=$('#xp').value,day=$('#xd').value,reason=$('#xr').value.trim();if(!person_id||!day)return toast('اختر الشخص واليوم');
+ await sb.from('exceptions').insert({person_id,day,reason});await log(`استثناء: ${P.find(p=>p.id==person_id).name} بتاريخ ${day}، ${reason}`);toast('تمت الإضافة');load();
+}
+async function delEx(id){const x=X.find(e=>e.id==id);await sb.from('exceptions').delete().eq('id',id);await log(`إلغاء استثناء ${P.find(p=>p.id==x.person_id)?.name} بتاريخ ${x.day}`);load()}
+const sum=(pid,k)=>PAY.filter(x=>(!pid||x.person_id==pid)&&x.kind==k).reduce((a,x)=>a+x.amount,0);
+const debt=pid=>sum(pid,'debt')-sum(pid,'debt_paid');
+function vMoney(){
+ return `<div class="tot"><div><b>${sum(0,'received')}</b>المستلم</div><div><b>${debt(0)}</b>الديون</div></div><div class="acts np" style="margin-bottom:10px"><button class="g" onclick="print()">طباعة / PDF</button><button class="g" onclick="csvMoney()">ملف Excel</button></div>`+[...P].sort((a,b)=>a.pos-b.pos).map(p=>`<div class="card"><b>${esc(p.name)}</b><div class="d">السعر: ${PR[p.id]?.price||0} ريال، الدين: ${debt(p.id)} ريال</div><div class="acts np"><button class="k" onclick="recv('${p.id}')">تم الاستلام</button><button class="r" onclick="addDebt('${p.id}')">دين</button>${debt(p.id)>0?`<button class="g" onclick="payDebt('${p.id}')">تسديد دين</button>`:''}</div></div>`).join('');
+}
+async function pay(id,kind,amt){const p=P.find(x=>x.id==id);await sb.from('payments').insert({person_id:id,kind,amount:amt});await log(`${{received:'استلام',debt:'تسجيل دين',debt_paid:'تسديد دين'}[kind]} ${p.name}: ${amt} ريال`);load()}
+const price=id=>PR[id]?.price||0;
+const recv=id=>price(id)>0?pay(id,'received',price(id)):toast('حدد السعر من تبويب الناس');
+const addDebt=id=>price(id)>0?pay(id,'debt',price(id)):toast('حدد السعر من تبويب الناس');
+const payDebt=id=>{const a=+prompt('مبلغ التسديد',debt(id));if(a>0)pay(id,'debt_paid',a)};
+function csv(name,rows){const b=new Blob(['\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click()}
+const csvMoney=()=>csv('الحساب.csv',[['الاسم','السعر','المستلم','الدين'],...P.map(p=>[p.name,price(p.id),sum(p.id,'received'),debt(p.id)])]);
+const csvLog=()=>csv('السجل.csv',[['التاريخ','التفاصيل'],...LG.map(l=>[stamp(l.at),l.text])]);
+const vLog=()=>`<div class="acts np" style="margin-bottom:8px"><button class="g" onclick="print()">طباعة / PDF</button><button class="g" onclick="csvLog()">ملف Excel</button></div>`+LG.map(l=>`<div class="lg">${esc(l.text)}<small>${stamp(l.at)}</small></div>`).join('');
+function vSet(){return `<div class="card"><label>تاريخ بداية الدوران<input id="sd" type="date" value="${S.start_date}"></label><label>وقت بداية الماء<input id="st" type="time" value="${S.start_time}"></label><hr><label class="c"><input id="ws" type="checkbox" ${S.well_show?'checked':''}>إظهار مستوى البئر للناس</label><label>الوصف<input id="wl" value="${esc(S.well_label)}" placeholder="مثال: يكفي يومين"></label><label>النسبة المتبقية (٪)<input id="wp" type="number" min="0" max="100" value="${S.well_pct}"></label><label class="c"><input id="ls" type="checkbox" ${S.liters_show?'checked':''}>إظهار الكمية</label><label>اللترات<input id="lt" type="number" value="${S.liters}"></label><label class="c"><input id="ps" type="checkbox" ${S.price_show?'checked':''}>إظهار السعر</label><label>السعر (ريال)<input id="lp" type="number" value="${S.liter_price}"></label><button onclick="saveSet()">حفظ</button></div>`}
+async function saveSet(){
+ const n={start_date:$('#sd').value,start_time:$('#st').value,well_show:$('#ws').checked,well_label:$('#wl').value,well_pct:+$('#wp').value||0,liters_show:$('#ls').checked,liters:+$('#lt').value||0,price_show:$('#ps').checked,liter_price:+$('#lp').value||0};
+ const ch=Object.keys(n).filter(k=>n[k]!=S[k]).map(k=>`${k}: ${S[k]} ← ${n[k]}`);
+ await sb.from('settings').update(n).eq('id',1);if(ch.length)await log('تعديل الإعدادات: '+ch.join('، '));toast('تم الحفظ');load();
+}
+const vLogin=()=>`<div class="card"><label>رمز الأدمن<input id="pw" type="password" placeholder="٦ خانات أو أكثر"></label><button onclick="doLogin()">دخول</button><p class="d">أول مرة: الرمز الذي تكتبه يصبح رمز الأدمن.</p></div>`;
+async function doLogin(){
+ const pw=$('#pw').value,e='admin@water.app';if(pw.length<6)return toast('الرمز أقل من 6 خانات');
+ const{data:has}=await sb.rpc('has_admin');let r;
+ if(!has){r=await sb.auth.signUp({email:e,password:pw});if(!r.error)await sb.rpc('claim_admin')}else r=await sb.auth.signInWithPassword({email:e,password:pw});
+ if(r.error)return toast('الرمز غير صحيح');await chk();
+}
+async function chk(){const{data}=await sb.auth.getSession();if(data.session){const{data:a}=await sb.rpc('is_admin');adm=!!a}if(adm)tab='board';load()}
+async function out(){await sb.auth.signOut();adm=false;tab='board';load()}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+chk();setInterval(()=>{if(!document.activeElement||document.activeElement.tagName!='INPUT')load()},60000);
+</script></body></html>
